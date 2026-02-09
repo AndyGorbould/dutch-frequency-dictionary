@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dutch Dictionary</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300;0,400;0,700;1,300;1,400&family=Inter:wght@400;600&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+
+    <header>
+        <div class="container">
+            <a href="/" class="logo">Dutch<span class="logo-accent">Dictionary</span></a>
+            <form action="/search" method="get" class="search-form">
+                <input type="text" name="q" placeholder="Search for a word..." value="{{ query|default('') }}" required>
+                <button type="submit">Search</button>
+            </form>
+        </div>
+    </header>
+
+    <main class="container">
+
+        {% if results is defined %}
+        <section class="results">
+            <h2>Search Results for "{{ query }}"</h2>
+            {% if results %}
+            <ul class="entry-list">
+                {% for row in results %}
+                <li class="entry-item">
+                    <div class="entry-header">
+                        <span class="rank">#{{ row['rank'] }}</span>
+                        <a href="#" class="word">{{ row['dutch_word'] }}</a>
+                        {% if row['category'] %}
+                        <span class="category">{{ row['category'] }}</span>
+                        {% endif %}
+                        <span class="pos">{{ row['word_type'] }}</span>
+                        {% if row['article'] %}
+                        <span class="article">({{ row['article'] }})</span>
+                        {% endif %}
+                    </div>
+                    <div class="entry-body">
+                        <p class="definition">{{ row['english_word'] }}</p>
+                        {% if row['sentence'] %}
+                        <p class="sentence">"{{ row['sentence'] }}"</p>
+                        {% endif %}
+                    </div>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p class="no-results">No results found.</p>
+            {% endif %}
+        </section>
+        {% endif %}
+
+        {% if random_entry and results is not defined %}
+        <section class="word-of-moment">
+            <div class="card">
+                <span class="label">Word of the Moment</span>
+                <h1 class="word-main">{{ random_entry['dutch_word'] }}</h1>
+                <div class="meta">
+                    {% if random_entry['category'] %}
+                    <span class="category">{{ random_entry['category'] }}</span>
+                    {% endif %}
+                    <span class="pos">{{ random_entry['word_type'] }}</span>
+                    {% if random_entry['article'] %}
+                    <span class="article"> • {{ random_entry['article'] }}</span>
+                    {% endif %}
+                    <span class="rank">Rank: {{ random_entry['rank'] }}</span>
+                </div>
+
+                <div class="definition-main">
+                    {{ random_entry['english_word'] }}
+                </div>
+
+                {% if random_entry['sentence'] %}
+                <div class="sentence-main">
+                    "{{ random_entry['sentence'] }}"
+                </div>
+                {% endif %}
+
+                <div class="actions">
+                    <a href="/" class="refresh-btn">New Word</a>
+                </div>
+            </div>
+        </section>
+        {% endif %}
+
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 Dutch Dictionary Project</p>
+        </div>
+    </footer>
+
+</body>
+
+</html>
