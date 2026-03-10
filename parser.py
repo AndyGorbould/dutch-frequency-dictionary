@@ -15,7 +15,7 @@ POS_TAGS = {
 }
 
 # Articles to look for in the type block
-ARTICLES = {'de', 'het', 'een'} 
+ARTICLES = {'de', 'het', 'een', 'de/het', 'het/de', 'hef'} 
 
 def is_strict_pos_tag(word):
     clean = word.lower().strip().rstrip('.,);/')
@@ -115,7 +115,10 @@ def parse_header(line_content):
         
         # Check if it is an article
         if is_article(clean_part):
-            final_articles.append(clean_part)
+            if clean_part == 'hef':
+                final_articles.append('het')
+            else:
+                final_articles.append(clean_part)
         else:
             final_types.append(clean_part)
             
@@ -189,8 +192,8 @@ def process_pdf():
     current_entry = None
     current_category = "Core" # Default category
     
-    # Range: Page 25 (index 24) to Page 221 (index 220) inclusive.
-    target_pages = range(24, 221) 
+    # Range: Page 25 (index 24) to Page 601 (index 600) inclusive.
+    target_pages = range(24, 601) 
     
     with pdfplumber.open(PDF_PATH) as pdf:
         print(f"Processing pages {target_pages.start+1}-{target_pages.stop}...")
@@ -240,8 +243,13 @@ def process_pdf():
                     
                     head, pos, art, eng = parse_header(rest)
                     
-                    # Junk Filter: Ignore boxes and fixed headers
-                    BLACKLIST = ["animals", "thematic dictionary", "dutch core vocabulary", "i i"]
+                    BLACKLIST = [
+                        "animals", "thematic dictionary", "dutch core vocabulary", "i i", "opposites",
+                        "body", "clothing", "colours", "emotions", "family and", "food and", 
+                        "materials", "nationalities and place", "numbers", "professions", "sport", 
+                        "time", "transportation", "weather", "the vocabulary of dutch of", 
+                        "personal", "possessive", "forms of the"
+                    ]
                     if head.lower() in BLACKLIST or not head:
                         continue
                         

@@ -54,5 +54,51 @@ def search():
         
     return render_template('index.html', results=results, query=query)
 
+@app.route('/sql', methods=['GET', 'POST'])
+def sql_interface():
+    query = ""
+    results = []
+    columns = []
+    error = None
+
+    if request.method == 'POST':
+        query = request.form.get('query', '').strip()
+        if query:
+            try:
+                conn = get_db()
+                cursor = conn.cursor()
+                
+                # Ensure queries table exists
+                cursor.execute("""
+                    CREATE TABLE IF NOT EXISTS queries (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        query_text TEXT NOT NULL,
+                        timestamp DATETIME DEFAULT CURRENT_TIMESTAMP
+                    )
+                """)
+                
+                # Log the query
+                cursor.execute("INSERT INTO queries (query_text) VALUES (?)", (query,))
+                conn.commit()
+                
+                # Execute the actual query
+                cursor.execute(query)
+                
+                if cursor.description:
+                    columns = [description[0] for description in cursor.description]
+                    results = cursor.fetchall()
+                    # If it's a modification query, commit it
+                    if query.upper().startswith(('INSERT', 'UPDATE', 'DELETE', 'CREATE', 'DROP', 'ALTER')):
+                        conn.commit()
+                else:
+                    # For queries that don't return rows (like updates/inserts executed without returning)
+                    conn.commit()
+            except sqlite3.Error as e:
+                error = str(e)
+            except Exception as e:
+                error = f"An unexpected error occurred: {str(e)}"
+
+    return render_template('sql.html', query=query, results=results, columns=columns, error=error)
+
 if __name__ == '__main__':
-    app.run(debug=True)
+    app.run(debug=True, port=5001)

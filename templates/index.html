@@ -16,6 +16,20 @@
 <body>
 
     <header>
+        <button class="menu-toggle" aria-label="Toggle menu" onclick="toggleMenu()">
+            ☰
+        </button>
+        <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode" onclick="toggleTheme()">
+            🌙
+        </button>
+        <nav class="main-nav" id="mainNav">
+            <ul>
+                <li><a href="/">Home</a></li>
+                <li><a href="/sql">SQL</a></li>
+            </ul>
+        </nav>
+        <div class="menu-overlay" id="menuOverlay" onclick="toggleMenu()"></div>
+
         <div class="container">
             <a href="/" class="logo">Dutch<span class="logo-accent">Dictionary</span></a>
             <form action="/search" method="get" class="search-form">
@@ -24,6 +38,26 @@
             </form>
         </div>
     </header>
+
+    <script>
+        function speakWord(word) {
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance(word);
+                utterance.lang = 'nl-NL';
+                window.speechSynthesis.speak(utterance);
+            } else {
+                alert('Text-to-speech not supported in this browser.');
+            }
+        }
+
+        function toggleMenu() {
+            const nav = document.getElementById('mainNav');
+            const overlay = document.getElementById('menuOverlay');
+            nav.classList.toggle('open');
+            overlay.classList.toggle('open');
+        }
+    </script>
+    <script src="{{ url_for('static', filename='theme.js') }}"></script>
 
     <main class="container">
 
@@ -36,7 +70,18 @@
                 <li class="entry-item">
                     <div class="entry-header">
                         <span class="rank">#{{ row['rank'] }}</span>
-                        <a href="#" class="word">{{ row['dutch_word'] }}</a>
+                        <div class="word-container">
+                            <a href="#" class="word">{{ row['dutch_word'] }}</a>
+                            <button class="speaker-btn" onclick="speakWord('{{ row['dutch_word'] }}')"
+                                aria-label="Listen to pronunciation">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round" class="feather feather-volume-2">
+                                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                                </svg>
+                            </button>
+                        </div>
                         {% if row['category'] %}
                         <span class="category">{{ row['category'] }}</span>
                         {% endif %}
@@ -48,7 +93,18 @@
                     <div class="entry-body">
                         <p class="definition">{{ row['english_word'] }}</p>
                         {% if row['sentence'] %}
-                        <p class="sentence">"{{ row['sentence'] }}"</p>
+                        <div class="sentence-container">
+                            <p class="sentence">"{{ row['sentence'] }}"</p>
+                            <button class="speaker-btn small" onclick="speakWord('{{ row['sentence'] }}')"
+                                aria-label="Listen to sentence">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round" class="feather feather-volume-2">
+                                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                                </svg>
+                            </button>
+                        </div>
                         {% endif %}
                     </div>
                 </li>
@@ -64,7 +120,18 @@
         <section class="word-of-moment">
             <div class="card">
                 <span class="label">Word of the Moment</span>
-                <h1 class="word-main">{{ random_entry['dutch_word'] }}</h1>
+                <div class="word-main-container">
+                    <h1 class="word-main">{{ random_entry['dutch_word'] }}</h1>
+                    <button class="speaker-btn large" onclick="speakWord('{{ random_entry['dutch_word'] }}')"
+                        aria-label="Listen to pronunciation">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            class="feather feather-volume-2">
+                            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                            <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                        </svg>
+                    </button>
+                </div>
                 <div class="meta">
                     {% if random_entry['category'] %}
                     <span class="category">{{ random_entry['category'] }}</span>
@@ -81,8 +148,19 @@
                 </div>
 
                 {% if random_entry['sentence'] %}
-                <div class="sentence-main">
-                    "{{ random_entry['sentence'] }}"
+                <div class="sentence-main-wrapper">
+                    <div class="sentence-main">
+                        "{{ random_entry['sentence'] }}"
+                    </div>
+                    <button class="speaker-btn" onclick="speakWord('{{ random_entry['sentence'] }}')"
+                        aria-label="Listen to sentence">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                            class="feather feather-volume-2">
+                            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                            <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                        </svg>
+                    </button>
                 </div>
                 {% endif %}
 

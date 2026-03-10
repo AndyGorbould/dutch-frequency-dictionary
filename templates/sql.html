@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SQL | Dutch Dictionary</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300;0,400;0,700;1,300;1,400&family=Inter:wght@400;600&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+
+    <header>
+        <button class="menu-toggle" aria-label="Toggle menu" onclick="toggleMenu()">
+            ☰
+        </button>
+        <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode" onclick="toggleTheme()">
+            🌙
+        </button>
+        <nav class="main-nav" id="mainNav">
+            <ul>
+                <li><a href="/">Home</a></li>
+                <li><a href="/sql">SQL</a></li>
+            </ul>
+        </nav>
+        <div class="menu-overlay" id="menuOverlay" onclick="toggleMenu()"></div>
+
+        <div class="container">
+            <a href="/" class="logo">Dutch<span class="logo-accent">Dictionary</span></a>
+            <div class="header-title">SQL Interface</div>
+        </div>
+    </header>
+
+    <script>
+        function toggleMenu() {
+            const nav = document.getElementById('mainNav');
+            const overlay = document.getElementById('menuOverlay');
+            nav.classList.toggle('open');
+            overlay.classList.toggle('open');
+        }
+    </script>
+    <script src="{{ url_for('static', filename='theme.js') }}"></script>
+
+    <main class="container">
+
+        <section class="sql-section">
+            <h1 class="page-title">Run SQL Query</h1>
+            <p class="warning-text">Execute arbitrary SQL against <code>dictionary.db</code>.</p>
+
+            <form action="/sql" method="post" class="sql-form">
+                <div class="form-group">
+                    <textarea name="query" id="query" rows="5" placeholder="SELECT * FROM entries LIMIT 5..."
+                        required>{{ query|default('') }}</textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn-primary">Run Query</button>
+                </div>
+            </form>
+
+            {% if error %}
+            <div class="alert alert-error">
+                <strong>Error:</strong> {{ error }}
+            </div>
+            {% endif %}
+
+            {% if results %}
+            <div class="results-container">
+                <h3>Results ({{ results|length }} rows)</h3>
+                <div class="table-wrapper">
+                    <table class="sql-table">
+                        <thead>
+                            <tr>
+                                {% for col in columns %}
+                                <th>{{ col }}</th>
+                                {% endfor %}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in results %}
+                            <tr>
+                                {% for col in columns %}
+                                <td>{{ row[col] }}</td>
+                                {% endfor %}
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            {% elif request.method == 'POST' and not error %}
+            <div class="alert alert-info">
+                No results returned (or empty result set).
+            </div>
+            {% endif %}
+        </section>
+
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 Dutch Dictionary Project</p>
+        </div>
+    </footer>
+
+</body>
+
+</html>
