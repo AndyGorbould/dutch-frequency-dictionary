@@ -101,4 +101,4 @@ def sql_interface():
     return render_template('sql.html', query=query, results=results, columns=columns, error=error)
 
 if __name__ == '__main__':
-    app.run(debug=True, port=5001)
+    app.run(debug=True, port=8080)
